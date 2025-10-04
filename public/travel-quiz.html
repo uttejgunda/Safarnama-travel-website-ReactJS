@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safarnama - Gamified Travel Quiz</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .quiz-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .score-card, .badges-card, .leaderboard-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .score-card {
+            text-align: center;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+
+        .score-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .badges-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .badge {
+            background: linear-gradient(135deg, #ffd700, #ffb347);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .badge.earned {
+            animation: pulse 2s infinite;
+        }
+
+        .badge.locked {
+            background: #ccc;
+            opacity: 0.5;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .question-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            color: white;
+            text-align: center;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 12px;
+            padding: 15px 20px;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .option-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .option-btn.correct {
+            background: #27ae60;
+            border-color: #27ae60;
+            animation: correctAnswer 0.6s ease;
+        }
+
+        .option-btn.incorrect {
+            background: #e74c3c;
+            border-color: #e74c3c;
+            animation: incorrectAnswer 0.6s ease;
+        }
+
+        @keyframes correctAnswer {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes incorrectAnswer {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+            100% { transform: translateX(0); }
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .leaderboard-list {
+            list-style: none;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .leaderboard-item:last-child {
+            border-bottom: none;
+        }
+
+        .player-rank {
+            font-weight: bold;
+            color: #667eea;
+            margin-right: 10px;
+        }
+
+        .quiz-complete {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .final-score {
+            font-size: 3rem;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .badges-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        /* Mobile navbar adjustments */
+        @media (max-width: 768px) {
+            nav div:last-child {
+                gap: 10px !important;
+                flex-wrap: wrap;
+            }
+            
+            nav div:last-child a {
+                font-size: 0.8rem !important;
+                padding: 6px 8px !important;
+            }
+            
+            nav div:first-child {
+                font-size: 1.4rem !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav style="background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); position: fixed; top: 0; width: 100%; z-index: 1000; padding: 15px 0; box-shadow: 0 2px 20px rgba(0,0,0,0.1);">
+        <div style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 20px;">
+            <div style="font-size: 1.8rem; font-weight: bold; color: #667eea;">
+                <i class="fas fa-globe-americas"></i> Safarnama
+            </div>
+            <div style="display: flex; gap: 30px; align-items: center;">
+                <a href="http://localhost:3001" style="text-decoration: none; color: #667eea; font-weight: 600; display: flex; align-items: center; gap: 8px; background: rgba(102, 126, 234, 0.1); padding: 8px 16px; border-radius: 20px; transition: all 0.3s ease;" onmouseover="this.style.background='rgba(102, 126, 234, 0.2)'" onmouseout="this.style.background='rgba(102, 126, 234, 0.1)'">
+                    <i class="fas fa-arrow-left"></i> Back to Main Site
+                </a>
+                <a href="#home" style="text-decoration: none; color: #333; font-weight: 500;">Home</a>
+                <a href="#quiz" style="text-decoration: none; color: #333; font-weight: 500;">Quiz</a>
+                <a href="#features" style="text-decoration: none; color: #333; font-weight: 500;">Features</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="padding-top: 80px;">
+        <div class="header" id="home">
+            <h1><i class="fas fa-globe-americas"></i> Safarnama Quiz</h1>
+            <p>Test your knowledge about India's incredible heritage sites and earn badges!</p>
+        </div>
+
+        <!-- Features Section -->
+        <section id="features" style="background: white; padding: 60px 20px; margin: 40px 0; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+            <h2 style="text-align: center; font-size: 2.5rem; color: #333; margin-bottom: 40px;">Why Choose Safarnama?</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+                <div style="background: #f8f9fa; padding: 30px; border-radius: 15px; text-align: center;">
+                    <div style="font-size: 3rem; color: #667eea; margin-bottom: 20px;"><i class="fas fa-map-marked-alt"></i></div>
+                    <h3>Heritage Site Explorer</h3>
+                    <p>Discover India's UNESCO World Heritage sites and learn about their historical significance.</p>
+                </div>
+                <div style="background: #f8f9fa; padding: 30px; border-radius: 15px; text-align: center;">
+                    <div style="font-size: 3rem; color: #667eea; margin-bottom: 20px;"><i class="fas fa-trophy"></i></div>
+                    <h3>Gamified Learning</h3>
+                    <p>Earn points, unlock badges, and compete with other India travel enthusiasts.</p>
+                </div>
+                <div style="background: #f8f9fa; padding: 30px; border-radius: 15px; text-align: center;">
+                    <div style="font-size: 3rem; color: #667eea; margin-bottom: 20px;"><i class="fas fa-users"></i></div>
+                    <h3>Community Leaderboard</h3>
+                    <p>Join a community of India travel enthusiasts and see how you rank.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="dashboard" id="quiz">
+            <div class="quiz-section">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+
+                <div id="quizContainer">
+                    <div class="question-card">
+                        <div class="question-text" id="questionText">
+                            Welcome to the Safarnama Travel Quiz! Test your knowledge about India's incredible heritage sites and famous landmarks.
+                        </div>
+                        <button class="next-btn" id="startBtn" style="display: block;">Start Quiz</button>
+                    </div>
+                </div>
+
+                <div class="quiz-complete" id="quizComplete">
+                    <h2>🎉 Quiz Complete!</h2>
+                    <div class="final-score" id="finalScore">0</div>
+                    <p>Congratulations on completing the quiz!</p>
+                    <button class="restart-btn" onclick="restartQuiz()">Take Quiz Again</button>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="score-card">
+                    <h3><i class="fas fa-star"></i> Your Score</h3>
+                    <div class="score-display" id="currentScore">0</div>
+                    <p>Keep going to earn more points!</p>
+                </div>
+
+                <div class="badges-card">
+                    <h3><i class="fas fa-medal"></i> Badges</h3>
+                    <div class="badges-container" id="badgesContainer">
+                        <div class="badge locked" data-badge="first" title="First Correct Answer">
+                            <i class="fas fa-baby"></i>
+                        </div>
+                        <div class="badge locked" data-badge="streak" title="3 Correct in a Row">
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <div class="badge locked" data-badge="scholar" title="Score 50+ Points">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <div class="badge locked" data-badge="explorer" title="Complete Quiz">
+                            <i class="fas fa-compass"></i>
+                        </div>
+                        <div class="badge locked" data-badge="master" title="Perfect Score">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <div class="badge locked" data-badge="speed" title="Quick Answers">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="leaderboard-card">
+                    <h3><i class="fas fa-trophy"></i> Leaderboard</h3>
+                    <ul class="leaderboard-list" id="leaderboardList">
+                        <li class="leaderboard-item">
+                            <span><span class="player-rank">1.</span>Alex Explorer</span>
+                            <span>85 pts</span>
+                        </li>
+                        <li class="leaderboard-item">
+                            <span><span class="player-rank">2.</span>Sarah Wanderer</span>
+                            <span>78 pts</span>
+                        </li>
+                        <li class="leaderboard-item">
+                            <span><span class="player-rank">3.</span>Mike Traveler</span>
+                            <span>72 pts</span>
+                        </li>
+                        <li class="leaderboard-item">
+                            <span><span class="player-rank">4.</span>Emma Globe</span>
+                            <span>65 pts</span>
+                        </li>
+                        <li class="leaderboard-item">
+                            <span><span class="player-rank">5.</span>You</span>
+                            <span id="userLeaderboardScore">0 pts</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <section style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 60px 20px; margin: 40px 0; border-radius: 20px;">
+        <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 40px;">Join Thousands of Travel Enthusiasts</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px; text-align: center;">
+            <div>
+                <div style="font-size: 3rem; font-weight: bold; margin-bottom: 10px;">50K+</div>
+                <div>Quiz Attempts</div>
+            </div>
+            <div>
+                <div style="font-size: 3rem; font-weight: bold; margin-bottom: 10px;">195</div>
+                <div>Countries Covered</div>
+            </div>
+            <div>
+                <div style="font-size: 3rem; font-weight: bold; margin-bottom: 10px;">1,200+</div>
+                <div>Heritage Sites</div>
+            </div>
+            <div>
+                <div style="font-size: 3rem; font-weight: bold; margin-bottom: 10px;">25K+</div>
+                <div>Active Learners</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="background: #2c3e50; color: white; padding: 40px 20px; border-radius: 20px; margin-top: 40px; text-align: center;">
+        <h3 style="color: #667eea; margin-bottom: 20px;"><i class="fas fa-globe-americas"></i> Safarnama</h3>
+        <p>Empowering travelers through knowledge and gamification.</p>
+        <p style="margin-top: 20px; opacity: 0.7;">
+            <i class="fas fa-globe"></i> Explore • <i class="fas fa-brain"></i> Learn • <i class="fas fa-trophy"></i> Achieve
+        </p>
+        <p style="margin-top: 20px; font-size: 0.9rem; opacity: 0.6;">&copy; 2024 Safarnama. All rights reserved.</p>
+    </footer>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Quiz Data - India Tourism Questions
+        const quizQuestions = [
+            {
+                question: "Which Mughal emperor built the famous Taj Mahal in Agra?",
+                options: ["Akbar", "Shah Jahan", "Humayun", "Aurangzeb"],
+                correct: 1,
+                points: 10
+            },
+            {
+                question: "In which state is the famous hill station Shimla located?",
+                options: ["Uttarakhand", "Himachal Pradesh", "Jammu & Kashmir", "Sikkim"],
+                correct: 1,
+                points: 10
+            },
+            {
+                question: "The backwaters of Kerala are primarily located in which district?",
+                options: ["Kochi", "Alleppey", "Munnar", "Wayanad"],
+                correct: 1,
+                points: 15
+            },
+            {
+                question: "Which Indian city is known as the 'Pink City'?",
+                options: ["Udaipur", "Jodhpur", "Jaipur", "Bikaner"],
+                correct: 2,
+                points: 10
+            },
+            {
+                question: "The famous Khajuraho temples are located in which state?",
+                options: ["Rajasthan", "Madhya Pradesh", "Uttar Pradesh", "Gujarat"],
+                correct: 1,
+                points: 15
+            },
+            {
+                question: "Which is the highest peak in the Western Ghats?",
+                options: ["Anamudi", "Doddabetta", "Mullayanagiri", "Kalsubai"],
+                correct: 0,
+                points: 20
+            },
+            {
+                question: "The Golden Temple (Harmandir Sahib) is located in which city?",
+                options: ["Chandigarh", "Amritsar", "Ludhiana", "Jalandhar"],
+                correct: 1,
+                points: 10
+            },
+            {
+                question: "Which Indian state is famous for its tea gardens in Darjeeling?",
+                options: ["Assam", "West Bengal", "Sikkim", "Meghalaya"],
+                correct: 1,
+                points: 15
+            },
+            {
+                question: "The famous Ajanta and Ellora caves are located in which state?",
+                options: ["Karnataka", "Maharashtra", "Madhya Pradesh", "Rajasthan"],
+                correct: 1,
+                points: 15
+            },
+            {
+                question: "Which is the largest state in India by area?",
+                options: ["Madhya Pradesh", "Uttar Pradesh", "Rajasthan", "Maharashtra"],
+                correct: 2,
+                points: 10
+            }
+        ];
+
+        // Game State
+        let currentQuestion = 0;
+        let score = 0;
+        let correctStreak = 0;
+        let answeredQuestions = 0;
+        let startTime = Date.now();
+        let badges = {
+            first: false,
+            streak: false,
+            scholar: false,
+            explorer: false,
+            master: false,
+            speed: false
+        };
+
+        // Load saved data
+        function loadGameData() {
+            const savedScore = localStorage.getItem('safarnama_score');
+            const savedBadges = localStorage.getItem('safarnama_badges');
+            
+            if (savedScore) {
+                score = parseInt(savedScore);
+                updateScoreDisplay();
+            }
+            
+            if (savedBadges) {
+                badges = JSON.parse(savedBadges);
+                updateBadgesDisplay();
+            }
+        }
+
+        // Save game data
+        function saveGameData() {
+            localStorage.setItem('safarnama_score', score.toString());
+            localStorage.setItem('safarnama_badges', JSON.stringify(badges));
+        }
+
+        // Initialize quiz
+        function initQuiz() {
+            loadGameData();
+            document.getElementById('startBtn').addEventListener('click', startQuiz);
+        }
+
+        // Start quiz
+        function startQuiz() {
+            currentQuestion = 0;
+            answeredQuestions = 0;
+            correctStreak = 0;
+            startTime = Date.now();
+            showQuestion();
+        }
+
+        // Show current question
+        function showQuestion() {
+            if (currentQuestion >= quizQuestions.length) {
+                completeQuiz();
+                return;
+            }
+
+            const question = quizQuestions[currentQuestion];
+            const container = document.getElementById('quizContainer');
+            
+            container.innerHTML = `
+                <div class="question-card">
+                    <div class="question-text">${question.question}</div>
+                    <div class="options-container">
+                        ${question.options.map((option, index) => 
+                            `<button class="option-btn" onclick="selectAnswer(${index})">${option}</button>`
+                        ).join('')}
+                    </div>
+                    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question</button>
+                </div>
+            `;
+
+            updateProgress();
+        }
+
+        // Handle answer selection
+        function selectAnswer(selectedIndex) {
+            const question = quizQuestions[currentQuestion];
+            const options = document.querySelectorAll('.option-btn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            // Disable all options
+            options.forEach(option => option.style.pointerEvents = 'none');
+            
+            if (selectedIndex === question.correct) {
+                options[selectedIndex].classList.add('correct');
+                score += question.points;
+                correctStreak++;
+                
+                // Check for speed bonus
+                const timePerQuestion = (Date.now() - startTime) / (answeredQuestions + 1);
+                if (timePerQuestion < 5000) { // Less than 5 seconds per question
+                    score += 5;
+                    showNotification('⚡ Speed Bonus! +5 points');
+                }
+                
+                showNotification(`✅ Correct! +${question.points} points`);
+                checkBadges();
+            } else {
+                options[selectedIndex].classList.add('incorrect');
+                options[question.correct].classList.add('correct');
+                correctStreak = 0;
+                showNotification('❌ Incorrect! Try the next one.');
+            }
+            
+            answeredQuestions++;
+            updateScoreDisplay();
+            nextBtn.style.display = 'block';
+            saveGameData();
+        }
+
+        // Next question
+        function nextQuestion() {
+            currentQuestion++;
+            showQuestion();
+        }
+
+        // Complete quiz
+        function completeQuiz() {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('quizComplete').style.display = 'block';
+            document.getElementById('finalScore').textContent = score;
+            
+            // Award completion badge
+            if (!badges.explorer) {
+                badges.explorer = true;
+                showNotification('🧭 Explorer Badge Earned!');
+                updateBadgesDisplay();
+            }
+            
+            // Check for perfect score
+            const maxScore = quizQuestions.reduce((sum, q) => sum + q.points, 0);
+            if (score >= maxScore && !badges.master) {
+                badges.master = true;
+                showNotification('👑 Master Badge Earned! Perfect Score!');
+                updateBadgesDisplay();
+            }
+            
+            updateLeaderboard();
+            saveGameData();
+        }
+
+        // Restart quiz
+        function restartQuiz() {
+            document.getElementById('quizContainer').style.display = 'block';
+            document.getElementById('quizComplete').style.display = 'none';
+            startQuiz();
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const progress = (currentQuestion / quizQuestions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        // Update score display
+        function updateScoreDisplay() {
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('userLeaderboardScore').textContent = score + ' pts';
+        }
+
+        // Check and award badges
+        function checkBadges() {
+            // First correct answer
+            if (!badges.first && score > 0) {
+                badges.first = true;
+                showNotification('👶 First Steps Badge Earned!');
+                updateBadgesDisplay();
+            }
+            
+            // 3 correct in a row
+            if (!badges.streak && correctStreak >= 3) {
+                badges.streak = true;
+                showNotification('🔥 Hot Streak Badge Earned!');
+                updateBadgesDisplay();
+            }
+            
+            // Score 50+ points
+            if (!badges.scholar && score >= 50) {
+                badges.scholar = true;
+                showNotification('🎓 Scholar Badge Earned!');
+                updateBadgesDisplay();
+            }
+            
+            // Speed demon (quick answers)
+            const avgTime = (Date.now() - startTime) / (answeredQuestions || 1);
+            if (!badges.speed && avgTime < 4000 && answeredQuestions >= 3) {
+                badges.speed = true;
+                showNotification('⚡ Speed Demon Badge Earned!');
+                updateBadgesDisplay();
+            }
+        }
+
+        // Update badges display
+        function updateBadgesDisplay() {
+            Object.keys(badges).forEach(badgeType => {
+                const badgeElement = document.querySelector(`[data-badge="${badgeType}"]`);
+                if (badges[badgeType]) {
+                    badgeElement.classList.remove('locked');
+                    badgeElement.classList.add('earned');
+                }
+            });
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Update leaderboard
+        function updateLeaderboard() {
+            const leaderboard = [
+                { name: 'Alex Explorer', score: 85 },
+                { name: 'Sarah Wanderer', score: 78 },
+                { name: 'Mike Traveler', score: 72 },
+                { name: 'Emma Globe', score: 65 },
+                { name: 'You', score: score }
+            ];
+            
+            leaderboard.sort((a, b) => b.score - a.score);
+            
+            const leaderboardList = document.getElementById('leaderboardList');
+            leaderboardList.innerHTML = leaderboard.map((player, index) => `
+                <li class="leaderboard-item ${player.name === 'You' ? 'style="background: rgba(102, 126, 234, 0.1);"' : ''}">
+                    <span><span class="player-rank">${index + 1}.</span>${player.name}</span>
+                    <span>${player.score} pts</span>
+                </li>
+            `).join('');
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initQuiz);
+    </script>
+</body>
+</html>

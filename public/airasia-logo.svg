@@ -1,0 +1,8 @@
+<svg width="100" height="50" viewBox="0 0 100 50" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="50" fill="#DC2626"/>
+  <rect x="0" y="20" width="100" height="10" fill="white"/>
+  <text x="50" y="15" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="10" font-weight="bold">airasia.com</text>
+  <text x="50" y="35" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="8">Now Everyone Can Fly</text>
+</svg>
+
+

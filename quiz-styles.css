@@ -1,0 +1,286 @@
+/* WanderWise Travel Quiz Styles */
+.wanderwise-quiz * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.wanderwise-quiz {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20px;
+    padding: 30px;
+    margin: 40px 0;
+    color: #333;
+}
+
+.wanderwise-quiz .quiz-header {
+    text-align: center;
+    color: white;
+    margin-bottom: 30px;
+}
+
+.wanderwise-quiz .quiz-header h2 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.wanderwise-quiz .quiz-header p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+.wanderwise-quiz .quiz-dashboard {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 25px;
+}
+
+.wanderwise-quiz .quiz-main {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.wanderwise-quiz .quiz-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.wanderwise-quiz .score-card, 
+.wanderwise-quiz .badges-card, 
+.wanderwise-quiz .leaderboard-card {
+    background: rgba(255,255,255,0.95);
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.wanderwise-quiz .score-card {
+    text-align: center;
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    color: white;
+}
+
+.wanderwise-quiz .score-display {
+    font-size: 2rem;
+    font-weight: bold;
+    margin: 8px 0;
+}
+
+.wanderwise-quiz .badges-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.wanderwise-quiz .badge {
+    background: linear-gradient(135deg, #ffd700, #ffb347);
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: transform 0.3s ease;
+    cursor: pointer;
+}
+
+.wanderwise-quiz .badge.earned {
+    animation: pulse 2s infinite;
+}
+
+.wanderwise-quiz .badge.locked {
+    background: #ccc;
+    opacity: 0.5;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.wanderwise-quiz .question-card {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 15px;
+    color: white;
+    text-align: center;
+}
+
+.wanderwise-quiz .question-text {
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+    line-height: 1.4;
+}
+
+.wanderwise-quiz .options-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.wanderwise-quiz .option-btn {
+    background: rgba(255,255,255,0.2);
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 10px;
+    padding: 12px 15px;
+    color: white;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.wanderwise-quiz .option-btn:hover {
+    background: rgba(255,255,255,0.3);
+    transform: translateY(-1px);
+}
+
+.wanderwise-quiz .option-btn.correct {
+    background: #27ae60;
+    border-color: #27ae60;
+}
+
+.wanderwise-quiz .option-btn.incorrect {
+    background: #e74c3c;
+    border-color: #e74c3c;
+}
+
+.wanderwise-quiz .next-btn, 
+.wanderwise-quiz .start-btn, 
+.wanderwise-quiz .restart-btn {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 10px 25px;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: all 0.3s ease;
+}
+
+.wanderwise-quiz .next-btn:hover, 
+.wanderwise-quiz .start-btn:hover, 
+.wanderwise-quiz .restart-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.wanderwise-quiz .progress-bar {
+    background: #e0e0e0;
+    border-radius: 8px;
+    height: 6px;
+    margin-bottom: 15px;
+    overflow: hidden;
+}
+
+.wanderwise-quiz .progress-fill {
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    height: 100%;
+    transition: width 0.5s ease;
+    border-radius: 8px;
+}
+
+.wanderwise-quiz .leaderboard-list {
+    list-style: none;
+}
+
+.wanderwise-quiz .leaderboard-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 0.9rem;
+}
+
+.wanderwise-quiz .leaderboard-item:last-child {
+    border-bottom: none;
+}
+
+.wanderwise-quiz .player-rank {
+    font-weight: bold;
+    color: #667eea;
+    margin-right: 8px;
+}
+
+.wanderwise-quiz .quiz-complete {
+    text-align: center;
+    padding: 30px;
+    display: none;
+}
+
+.wanderwise-quiz .final-score {
+    font-size: 2.5rem;
+    color: #667eea;
+    margin: 15px 0;
+}
+
+.wanderwise-quiz .notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    transform: translateX(400px);
+    transition: transform 0.3s ease;
+    z-index: 1000;
+    font-size: 0.9rem;
+}
+
+.wanderwise-quiz .notification.show {
+    transform: translateX(0);
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    .wanderwise-quiz .quiz-dashboard {
+        grid-template-columns: 1fr;
+    }
+    
+    .wanderwise-quiz .quiz-header h2 {
+        font-size: 2rem;
+    }
+    
+    .wanderwise-quiz .options-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .wanderwise-quiz .badges-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .wanderwise-quiz {
+        padding: 20px;
+        margin: 20px 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .wanderwise-quiz .quiz-header h2 {
+        font-size: 1.5rem;
+    }
+    
+    .wanderwise-quiz .score-display {
+        font-size: 1.5rem;
+    }
+    
+    .wanderwise-quiz .badge {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+}
